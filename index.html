@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lecture Sheet Maker — লেকচার শিট মেকার</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif; background: #f0f2f5; color: #222; }
+  header { background: #1a5276; color: #fff; padding: 16px 24px; }
+  header h1 { font-size: 22px; }
+  header p { font-size: 14px; opacity: .85; }
+  .wrap { display: flex; gap: 20px; padding: 20px; max-width: 1280px; margin: 0 auto; align-items: flex-start; }
+  .panel { background: #fff; border-radius: 10px; padding: 18px; box-shadow: 0 1px 4px rgba(0,0,0,.12); flex: 1; min-width: 320px; }
+  .panel h2 { font-size: 17px; margin-bottom: 12px; color: #1a5276; }
+  label { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 4px; }
+  input[type=text], input[type=date], textarea, select {
+    width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 6px;
+    font-family: inherit; font-size: 14px;
+  }
+  textarea { min-height: 70px; resize: vertical; }
+  .row { display: flex; gap: 10px; }
+  .row > div { flex: 1; }
+  button { cursor: pointer; border: none; border-radius: 6px; font-family: inherit; font-weight: 600; }
+  .btn { background: #1a5276; color: #fff; padding: 10px 16px; font-size: 14px; }
+  .btn:hover { background: #154360; }
+  .btn-green { background: #1e8449; }
+  .btn-green:hover { background: #196f3d; }
+  .btn-ghost { background: #eaf2f8; color: #1a5276; padding: 6px 10px; font-size: 13px; }
+  .btn-danger { background: #fdecea; color: #b03a2e; padding: 6px 10px; font-size: 13px; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  .block { border: 1px solid #ddd; border-radius: 8px; padding: 12px; margin-top: 12px; background: #fafafa; }
+  .block .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .block .top strong { font-size: 14px; }
+  .mcq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .preview-col { flex: 1.2; }
+  /* A4 sheet */
+  .sheet {
+    background: #fff; width: 210mm; min-height: 297mm; margin: 0 auto; padding: 18mm 16mm;
+    box-shadow: 0 2px 10px rgba(0,0,0,.18); font-size: 14px; line-height: 1.7;
+  }
+  .sheet .inst { text-align: center; font-size: 20px; font-weight: 700; }
+  .sheet .sub { text-align: center; font-size: 15px; font-weight: 600; margin-top: 2px; }
+  .sheet .meta { display: flex; justify-content: space-between; font-size: 13px; margin: 10px 0 4px; border-top: 2px solid #222; border-bottom: 1px solid #999; padding: 6px 0; }
+  .sheet h3 { font-size: 16px; margin: 14px 0 4px; }
+  .sheet p { text-align: justify; white-space: pre-wrap; }
+  .sheet .q { margin-top: 10px; }
+  .sheet .q b { display: block; }
+  .sheet .opts { margin-left: 18px; }
+  .sheet .ans { font-size: 12.5px; color: #1e8449; }
+  .sheet .foot { text-align: center; font-size: 12px; color: #666; margin-top: 22px; border-top: 1px solid #ccc; padding-top: 8px; }
+  @media (max-width: 900px) { .wrap { flex-direction: column; } .sheet { width: 100%; min-height: auto; } }
+  @media print {
+    body { background: #fff; }
+    header, .panel, .preview-col > .actions { display: none !important; }
+    .wrap { display: block; padding: 0; max-width: none; }
+    .sheet { box-shadow: none; margin: 0; padding: 0; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>📄 Lecture Sheet Maker — লেকচার শিট মেকার</h1>
+  <p>শিক্ষক ও কোচিং সেন্টারের জন্য — তথ্য দিন, সুন্দর A4 লেকচার শিট বানান, প্রিন্ট বা PDF করুন। সম্পূর্ণ ফ্রি, কোনো সার্ভার লাগে না।</p>
+</header>
+
+<div class="wrap">
+  <div class="panel">
+    <h2>শিটের তথ্য</h2>
+    <label>প্রতিষ্ঠানের নাম</label>
+    <input type="text" id="inst" placeholder="যেমন: শিশু নিকেতন প্রাইভেট সেন্টার">
+    <div class="row">
+      <div><label>বিষয়</label><input type="text" id="subject" placeholder="যেমন: পৌরনীতি ও সুশাসন"></div>
+      <div><label>অধ্যায়</label><input type="text" id="chapter" placeholder="যেমন: ১ম অধ্যায়"></div>
+    </div>
+    <div class="row">
+      <div><label>শিক্ষকের নাম</label><input type="text" id="teacher" placeholder="যেমন: মোঃ রবিউল ইসলাম"></div>
+      <div><label>তারিখ</label><input type="date" id="date"></div>
+    </div>
+
+    <h2 style="margin-top:18px;">আলোচনা / নোট</h2>
+    <div id="sections"></div>
+    <div class="actions"><button class="btn-ghost" onclick="addSection()">+ সেকশন যোগ করুন</button></div>
+
+    <h2 style="margin-top:18px;">MCQ প্রশ্ন</h2>
+    <div id="mcqs"></div>
+    <div class="actions"><button class="btn-ghost" onclick="addMcq()">+ MCQ যোগ করুন</button></div>
+
+    <div class="actions">
+      <button class="btn btn-green" onclick="window.print()">🖨️ প্রিন্ট / PDF করুন</button>
+      <button class="btn" onclick="loadSample()">নমুনা শিট দেখুন</button>
+      <button class="btn-ghost" onclick="clearAll()">সব মুছুন</button>
+    </div>
+  </div>
+
+  <div class="preview-col">
+    <div class="actions" style="margin:0 0 10px;">
+      <span style="font-weight:600;color:#555;">👇 লাইভ প্রিভিউ (A4)</span>
+    </div>
+    <div class="sheet" id="sheet"></div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let secCount = 0, mcqCount = 0;
+
+function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function addSection(title='', body=''){
+  secCount++;
+  const d = document.createElement('div');
+  d.className = 'block'; d.dataset.kind = 'section';
+  d.innerHTML = `<div class="top"><strong>সেকশন ${secCount}</strong>
+    <button class="btn-danger" onclick="this.closest('.block').remove();render()">মুছুন</button></div>
+    <label>শিরোনাম</label><input type="text" class="sec-title" value="${esc(title)}" oninput="render()" placeholder="যেমন: সুশাসনের ধারণা">
+    <label>বিবরণ</label><textarea class="sec-body" oninput="render()" placeholder="এখানে আলোচনা লিখুন...">${esc(body)}</textarea>`;
+  $('sections').appendChild(d); render();
+}
+
+function addMcq(q='', opts=['','','',''], ans=0){
+  mcqCount++;
+  const d = document.createElement('div');
+  d.className = 'block'; d.dataset.kind = 'mcq';
+  const optInputs = opts.map((o,i)=>`<input type="text" class="opt" value="${esc(o)}" oninput="render()" placeholder="অপশন ${'কখগঘ'[i]}">`).join('');
+  d.innerHTML = `<div class="top"><strong>MCQ ${mcqCount}</strong>
+    <button class="btn-danger" onclick="this.closest('.block').remove();render()">মুছুন</button></div>
+    <label>প্রশ্ন</label><input type="text" class="q-text" value="${esc(q)}" oninput="render()" placeholder="প্রশ্ন লিখুন...">
+    <label>অপশন</label><div class="mcq-grid">${optInputs}</div>
+    <label>সঠিক উত্তর</label>
+    <select class="q-ans" onchange="render()">
+      <option value="0">ক</option><option value="1">খ</option>
+      <option value="2">গ</option><option value="3">ঘ</option>
+    </select>`;
+  d.querySelector('.q-ans').value = ans;
+  $('mcqs').appendChild(d); render();
+}
+
+function render(){
+  const inst = esc($('inst').value) || 'প্রতিষ্ঠানের নাম';
+  const subject = esc($('subject').value) || 'বিষয়';
+  const chapter = esc($('chapter').value) || 'অধ্যায়';
+  const teacher = esc($('teacher').value);
+  const date = $('date').value || '';
+  let html = `<div class="inst">${inst}</div>
+    <div class="sub">${subject} — ${chapter}</div>
+    <div class="meta"><span>শিক্ষক: ${teacher || '—'}</span><span>তারিখ: ${date || '—'}</span></div>`;
+  document.querySelectorAll('#sections .block').forEach(b=>{
+    const t = b.querySelector('.sec-title').value.trim();
+    const body = b.querySelector('.sec-body').value.trim();
+    if(t || body) html += `<h3>${esc(t)}</h3><p>${esc(body)}</p>`;
+  });
+  const mcqs = document.querySelectorAll('#mcqs .block');
+  if(mcqs.length){
+    html += `<h3>MCQ প্রশ্ন</h3>`;
+    mcqs.forEach((b,i)=>{
+      const q = b.querySelector('.q-text').value.trim();
+      const opts = [...b.querySelectorAll('.opt')].map(o=>o.value.trim());
+      const ans = +b.querySelector('.q-ans').value;
+      if(!q) return;
+      html += `<div class="q"><b>${i+1}. ${esc(q)}</b><div class="opts">` +
+        opts.map((o,j)=>`${'কখগঘ'[j]}. ${esc(o)}`).join('<br>') +
+        `</div><div class="ans">উত্তর: ${'কখগঘ'[ans]}</div></div>`;
+    });
+  }
+  html += `<div class="foot">Lecture Sheet Maker দিয়ে তৈরি • ${inst}</div>`;
+  $('sheet').innerHTML = html;
+}
+
+function loadSample(){
+  $('inst').value = 'শিশু নিকেতন প্রাইভেট সেন্টার';
+  $('subject').value = 'পৌরনীতি ও সুশাসন';
+  $('chapter').value = '১ম অধ্যায়: পৌরনীতি ও সুশাসন পরিচিতি';
+  $('teacher').value = 'মোঃ রবিউল ইসলাম';
+  $('date').value = new Date().toISOString().slice(0,10);
+  $('sections').innerHTML = ''; $('mcqs').innerHTML = '';
+  addSection('সুশাসন কী?', 'সুশাসন বলতে স্বচ্ছতা, জবাবদিহিতা, আইনের শাসন ও জনগণের অংশগ্রহণ নিশ্চিত করে এমন শাসনব্যবস্থাকে বোঝায়। সুশাসন ছাড়া উন্নয়ন টেকসই হয় না।');
+  addSection('সুশাসনের বৈশিষ্ট্য', '১. আইনের শাসন\n২. স্বচ্ছতা ও জবাবদিহিতা\n৩. জনগণের অংশগ্রহণ\n৪. দক্ষ ও কার্যকর প্রশাসন');
+  addMcq('সুশাসনের মূল ভিত্তি কোনটি?', ['আইনের শাসন','স্বৈরশাসন','একনায়কতন্ত্র','সামরিক শাসন'], 0);
+  addMcq('জবাবদিহিতা নিশ্চিত করে কোনটি?', ['গোপনীয়তা','স্বচ্ছতা','দুর্নীতি','স্বজনপ্রীতি'], 1);
+  render();
+}
+
+function clearAll(){
+  ['inst','subject','chapter','teacher','date'].forEach(id=>$(id).value='');
+  $('sections').innerHTML=''; $('mcqs').innerHTML='';
+  addSection(); addMcq(); render();
+}
+
+$('date').value = new Date().toISOString().slice(0,10);
+addSection(); addMcq(); render();
+</script>
+</body>
+</html>
